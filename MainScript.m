@@ -416,7 +416,9 @@ for g = 1:2
     print(f_atual, '-dpng', '-r300', arquivos_saida{g});
 end
 
-% Tarefa 4 -- interpolação VS mínimos quadrados
+% Tarefa 4
+
+% Tarefa 5 -- interpolação VS mínimos quadrados
 
 % --- Etapa (a) Obtenção de 12 pontos igualmente espaçados
 n = length(k);
@@ -473,8 +475,6 @@ grid on;
 %Além disso, para projetar medições futuras fora do intervalo testado, um polinômio de grau 11 explode para -infinito ou +infinito, gerando
 %previsões fisicamente impossíveis. O MMQ faz o contrário, usa menos parâmetros para ignorar ruídos pontuais e calcula apenas a tendência
 %média do desgaste da bateria, gerando uma previsão suave e confiável para ciclos futuros.
-
-% Tarefa 5 --
 
 
 % Tarefa 6 --

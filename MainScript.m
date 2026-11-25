@@ -402,7 +402,7 @@ for g = 1:2
         xlabel('k (número do ciclo de treino)');
     end
 
-    legend('Location', 'northeast', 'FontSize', 8.5);
+    legend('Location', 'northeast', 'FontSize', 9);
     title(titulos_fig{g});
 
     % Reaproveita 'pos' ([0.10, 0.20, 0.85, 0.72]) definido na Tarefa 1
@@ -451,22 +451,35 @@ for j = 2:m
 end
 
 Q_modelo = c(1) + c(2)*k_malha;
-figure;
+
+fig4 = figure('Color', 'w', 'Units', 'pixels', 'OuterPosition', [pos_x, pos_y, largura, altura]);
+set(fig4, 'PaperUnits', 'inches', 'PaperSize', [12.8, 7.2], ...
+          'PaperPositionMode', 'manual', 'PaperPosition', [0, 0, 12.8, 7.2]);
+
 plot(k, Q, 'ko', 'MarkerSize', 4, 'DisplayName', 'Dados completos (B0005)');
-hold on;
+hold on; grid on;
 plot(k_interp, Q_interp, 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 6, 'DisplayName', '12 pontos interpolados');
 plot(k_malha, P_malha, 'b-', 'LineWidth', 1.5, 'DisplayName', 'Polinômio de Newton (grau 11)');
 plot(k_malha, Q_modelo, 'g--', 'LineWidth', 2, 'DisplayName', 'Melhor modelo (Tarefa 3)');
 hold off;
 
-% Ajustes visuais do gráfico
+% Ajustes visuais do gráfico (padrão Figura 1)
 ylim([0.5, 2.5]);
-xlim([1, 1.15 * max(k)]);
-xlabel('Ciclo de descarga (k)');
-ylabel('Capacidade Q (Ah)');
+xlim([x_min, 1.15 * max(k) + 2]);
+xlabel('k (número do ciclo)');
+ylabel('Q (Ah)');
 title('Interpolação Polinomial vs. Mínimos Quadrados');
-legend('Location', 'southwest');
-grid on;
+legend('Location', 'southwest', 'FontSize', 9.5);
+
+set(gca, 'Position', pos);
+annotation('textbox', [pos(1), 0.02, pos(3), 0.06], ...
+    'String', 'Figura 4: Interpolação polinomial de Newton (grau 11) versus ajuste por Mínimos Quadrados', ...
+    'EdgeColor', 'none', 'FitBoxToText', 'off', ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
+    'FontSize', 11, 'FontWeight', 'bold');
+
+drawnow;
+print(fig4, '-dpng', '-r300', 'figuras/tarefa5_interpolacao.png');
 
 
 % --- Etapa (d) A interpolação não serve para prever o fim da vida porque ela decora valores, mas entorta a curva para companhar esses
@@ -597,17 +610,31 @@ for i = 1:length(fracoes)
 end
 
 %Gráfico
-figure;
+fig5 = figure('Color', 'w', 'Units', 'pixels', 'OuterPosition', [pos_x, pos_y, largura, altura]);
+set(fig5, 'PaperUnits', 'inches', 'PaperSize', [12.8, 7.2], ...
+          'PaperPositionMode', 'manual', 'PaperPosition', [0, 0, 12.8, 7.2]);
+
 plot(fracoes * 100, erro_mod1, 'bo-', 'LineWidth', 2, 'MarkerSize', 7, ...
      'DisplayName', 'Modelo 1 (Linear)');
-hold on;
+hold on; grid on;
 plot(fracoes * 100, erro_mod2, 'rs--', 'LineWidth', 2, 'MarkerSize', 7, ...
      'DisplayName', 'Modelo 2 (Exponencial)');
 hold off;
 
+xlim([37, 73]);
+ylim([0, max([erro_mod1, erro_mod2]) * 1.15]);
 xlabel('Fração de dados usada no treino (%)');
 ylabel('Erro absoluto de previsão (ciclos)');
 title('Confiabilidade da Previsão de Fim de Vida (Critério 1,4 Ah)');
 xticks([40 50 60 70]);
-legend('Location', 'northeast');
-grid on;
+legend('Location', 'northeast', 'FontSize', 9.5);
+
+set(gca, 'Position', pos);
+annotation('textbox', [pos(1), 0.02, pos(3), 0.06], ...
+    'String', 'Figura 5: Erro absoluto de previsão do fim de vida em função da fração de treino', ...
+    'EdgeColor', 'none', 'FitBoxToText', 'off', ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
+    'FontSize', 11, 'FontWeight', 'bold');
+
+drawnow;
+print(fig5, '-dpng', '-r300', 'figuras/aprofundamento_A1_3_fracoes.png');

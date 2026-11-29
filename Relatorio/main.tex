@@ -1,0 +1,799 @@
+\documentclass[12pt, a4paper]{article}
+
+% Codificação e idioma compatíveis com pdfLaTeX
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{url}
+
+% Margens e layout
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{grffile}
+\graphicspath{{../figuras/}{figuras/}}
+
+% Paleta de cores do relatório técnico
+\definecolor{azulmarinho}{HTML}{1B365D}
+\definecolor{verdevolt}{HTML}{2E7D32}
+\definecolor{cinzatexto}{HTML}{4A4A4A}
+
+\usepackage{indentfirst} % Ativa o recuo na primeira linha após títulos de seção
+\usepackage{float}
+
+\begin{document}
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    
+    % Cabeçalho da Consultoria
+    \noindent
+    {\color{azulmarinho}\rule{\linewidth}{2pt}} \\[0.3cm]
+    {\Large \textbf{\color{azulmarinho} OHM \& GAUSS ANALYTICS}} \hfill {\small \color{cinzatexto} Consultoria em Mínimos Quadrados} \\
+    {\small \color{cinzatexto} Relatório Técnico de Análise Numérica e Previsão de Ciclo de Vida} \\
+    {\color{azulmarinho}\rule{\linewidth}{0.8pt}}
+    
+    \vspace{2.2cm}
+    
+    % Identificação do Projeto
+    \begin{center}
+        {\large \textbf{\color{verdevolt} RELATÓRIO TÉCNICO — PROJETO 1}} \\[0.5cm]
+        {\Huge \textbf{\color{azulmarinho} Quando trocar as baterias?}} \\[0.4cm]
+        {\large \color{cinzatexto} Modelagem Matemática, Ajuste por Mínimos Quadrados e Previsão de Fim de Vida de Células 18650}
+    \end{center}
+    
+    \vspace{1.8cm}
+    
+    % Bloco Cliente vs. Consultoria
+    \noindent
+    \fcolorbox{azulmarinho}{azulmarinho!4}{
+        \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}
+            \vspace{0.3cm}
+            \hspace{0.3cm} \textbf{\color{azulmarinho} Cliente:} VoltaVerde Mobilidade S.A. \\
+            \hspace*{0.3cm} \textbf{\color{azulmarinho} Solicitante:} Eng.\textsuperscript{a} Carla Mendes — Diretora de Operações \\
+            \hspace*{0.3cm} \textbf{\color{azulmarinho} Consultoria Responsável:} Ohm \& Gauss Analytics \\
+        \end{minipage}
+    }
+    
+    \vspace{1.5cm}
+    
+    % Tabela de Integrantes e Papéis (exigida na Seção 13)
+    \noindent
+    {\large \textbf{\color{azulmarinho} Equipe Técnica (Ohm \& Gauss Analytics)}} \\[0.3cm]
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{} p{0.48\linewidth} p{0.48\linewidth} @{}}
+        \toprule
+        \textbf{Integrante} & \textbf{Papel / Responsabilidade no Projeto} \\
+        \midrule
+        {André Moraes Rodrigues} & Tarefas 2 e 5 e Aprofundamento A1.3 \\
+        {Lucas Espíndula Borges} & Tarefas 1 e 3 e Aprofundamento A1.1 \\
+        {Lucas Gomes de Oliveira} & Tarefas 4 e 6 e Aprofundamento A1.2 \\
+        \bottomrule
+    \end{tabular}
+    
+    \vfill
+    
+    % Rodapé com Local e Data
+    \begin{center}
+        {\color{azulmarinho}\rule{\linewidth}{0.8pt}} \\[0.3cm]
+        {\normalsize \textbf{Cálculo Numérico}} \\
+        {\small Uberlândia - MG, 29 de novembro de 2026}
+    \end{center}
+\end{titlepage}
+
+% ==================== SEÇÃO 1 (RESERVADA) ====================
+\section{Sumário Executivo}
+
+% ---- Sumário Executivo (redigido por último, em linguagem não técnica) ----
+
+\noindent\textbf{Para:} Diretoria de Operações --- VoltaVerde Mobilidade S.A. \\
+\textbf{De:} Equipe Técnica --- Ohm \& Gauss Analytics \\
+\textbf{Ref.:} Previsão de fim de vida das células 18650 --- Resultados finais
+
+\bigskip
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\subsection*{Q1 — Qual modelo matemático descreve melhor a perda de capacidade?}
+
+\noindent O melhor modelo é a \textbf{exponencial simples} (M3: $Q_k = a\,e^{bk}$), ajustada pelo Método dos Mínimos Quadrados.
+Ele captura a queda gradual e acelerada da capacidade ao longo dos ciclos com precisão superior à dos demais modelos testados, apresentando o menor erro quadrático médio residual ($S = 0{,}0038$~Ah$^2$) e o melhor desempenho nos dados de validação independentes (últimos 30\% dos ciclos, não usados no ajuste).
+
+\smallskip
+\noindent\textbf{Recomendação:} Adotar o modelo exponencial como equação padrão de degradação da célula 18650 para todos os cálculos de planejamento de frota.
+
+\subsection*{Q2 — Em que ciclo a célula atinge o fim de vida? Por que os dois critérios diferem?}
+
+\noindent Os dois critérios medem coisas diferentes:
+
+\begin{itemize}[leftmargin=1.5em,noitemsep]
+    \item \textbf{Critério interno VoltaVerde} ($Q_{\text{FDV}} = 80\%\,Q_0$): parte da capacidade \emph{real medida} no primeiro ciclo ($Q_0 \approx 1{,}86$~Ah para a célula B0005). O fim de vida ocorre quando a capacidade cai para $1{,}49$~Ah --- atingido por volta do \textbf{ciclo 105} (observado: ciclo 101).
+
+    \item \textbf{Critério do fornecedor/NASA} ($Q_{\text{FDV}} = 1{,}4$~Ah): usa a capacidade nominal de fábrica (2~Ah) como referência fixa, independente do valor real inicial. Como $Q_0$ já começa \emph{abaixo} do nominal, o critério de 1,4~Ah é mais permissivo --- a célula só chega lá no \textbf{ciclo 129} (observado: ciclo 125), ou seja, \textbf{24 ciclos depois}.
+\end{itemize}
+
+\noindent Considerando as três células analisadas, as faixas de previsão são:
+
+\smallskip
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+\textbf{Critério} & \textbf{Faixa (ciclos)} & \textbf{Média} \\
+\hline
+80\% de $Q_0$ & 63 -- 105 & 82 ciclos \\
+1,4 Ah (fornecedor) & 98 -- 129 & 111 ciclos \\
+\hline
+\end{tabular}
+\end{center}
+
+\smallskip
+\noindent\textbf{Recomendação:} Para substituição preventiva de frota, utilizar o critério de \textbf{80\%\,$Q_0$}, mais conservador. Programar a troca entre os ciclos \textbf{63 e 82} para garantir segurança operacional em qualquer unidade da frota.
+
+\subsection*{Q3 — Com 70\% do histórico inicial, quão confiável é prever o fim de vida?}
+
+\noindent Ajustando o modelo M3 com os primeiros \textbf{70\% dos ciclos} de cada célula, comparamos o ciclo previsto pelo modelo com o primeiro ciclo observado abaixo de cada limiar:
+
+\smallskip
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\hline
+\textbf{Célula} & \textbf{Critério} & \textbf{Limiar (Ah)} & \textbf{Obs. (ciclo)} & \textbf{Prev. M3 (ciclo)} & \textbf{Erro (ciclos)} & \textbf{Erro (\%)} \\
+\hline
+B0005 & $80\%\,Q_0$ & 1,485 & 101 & 105,17 & 4,17 & 4,1 \\
+B0005 & 1,4 Ah      & 1,400 & 125 & 129,17 & 4,17 & 3,3 \\
+B0006 & $80\%\,Q_0$ & 1,628 &  61 &  63,12 & 2,12 & 3,5 \\
+B0006 & 1,4 Ah      & 1,400 & 109 & 105,24 & 3,76 & 3,5 \\
+B0018 & $80\%\,Q_0$ & 1,484 &  75 &  78,30 & 3,30 & 4,4 \\
+B0018 & 1,4 Ah      & 1,400 &  97 &  98,59 & 1,59 & 1,6 \\
+\hline
+\end{tabular}%
+}
+\end{center}
+
+\noindent Nas seis comparações, o erro absoluto médio foi de \textbf{3,19 ciclos} e o maior erro foi de \textbf{4,17 ciclos}. O erro percentual médio de \textbf{3,4\%} representa a média das diferenças absolutas entre ciclo previsto e observado, cada uma dividida pelo respectivo ciclo observado. Em termos práticos, a discrepância ficou, em média, em torno de 3,4\% do ciclo de fim de vida medido — aproximadamente 2 a 4 ciclos para os casos desta amostra. Isso indica boa proximidade entre as previsões e os resultados observados nas três células, usando 70\% do histórico; a conclusão se limita a essas células e a esse cenário de treino.
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\newpage
+
+% ==================== SEÇÃO 2: CONTEXTO E ESCOPO ====================
+\section{Contexto e Escopo}
+
+\subsection{Contexto do Problema}
+
+A \textbf{VoltaVerde Mobilidade S.A.} opera uma frota urbana de patinetes e motos elétricas alimentados por conjuntos de baterias compostos por células de íons de lítio do tipo \textbf{18650}, com capacidade nominal de $2\text{ Ah}$. Por representar o componente de maior custo de reposição dos veículos, o planejamento financeiro e operacional da empresa depende diretamente da previsão confiável do momento em que essas células atingem seu \textbf{fim de vida (FDV)}.
+
+A cada ciclo completo de carga e descarga ($k$), reações eletroquímicas irreversíveis degradam o material ativo da célula, reduzindo gradualmente sua capacidade de armazenamento ($Q_k$, medida em ampère-hora). Para dimensionar o cronograma de substituição da frota sem acesso imediato ao histórico completo até a falha das unidades em operação, a equipe recorreu a dados públicos de envelhecimento acelerado de células equivalentes disponibilizados pela NASA como referência para modelar a curva de degradação e estimar o momento crítico de troca.
+
+\subsection{Objetivos da Consultoria}
+Atendendo à solicitação da Diretoria de Operações, este estudo técnico tem como objetivos:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Modelagem da degradação:} Comparar cinco formulações matemáticas ajustadas pelo Método dos Mínimos Quadrados (MMQ) para identificar qual descreve com maior fidelidade a perda de capacidade ao longo dos ciclos.
+    \item \textbf{Determinação do fim de vida:} Explicar a diferença conceitual e calcular o ciclo previsto de atingimento de dois critérios distintos de fim de vida: o critério interno da VoltaVerde ($80\%$ da capacidade inicial medida, $Q_{\text{FDV}} = 0{,}8\,Q_0$) e o critério do fornecedor/NASA ($70\%$ da capacidade nominal, $Q_{\text{FDV}} = 1{,}4\text{ Ah}$).
+    \item \textbf{Confiabilidade com histórico parcial:} Avaliar o erro de extrapolação ao estimar o fim de vida utilizando apenas os primeiros $70\%$ dos ciclos (e faixas anteriores), estabelecendo uma faixa de incerteza entre diferentes células e recomendações práticas de gestão.
+\end{enumerate}
+
+\subsection{Escopo e Delimitações}
+Para garantir rigor numérico e alinhamento às premissas operacionais do cliente, o trabalho foi delimitado da seguinte forma:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{O que foi analisado:}
+    \begin{itemize}[leftmargin=1.2em]
+        \item Dados de descarga das células \textbf{B0005} (célula principal de referência), \textbf{B0006} e \textbf{B0018} (utilizadas para quantificar a dispersão entre unidades e construir a faixa de incerteza).
+        \item Particionamento temporal rigoroso na célula principal, empregando os primeiros $70\%$ dos ciclos como conjunto de \textbf{treino} e os $30\%$ restantes como conjunto de \textbf{teste} para validação da capacidade preditiva.
+        \item Ajuste e comparação de cinco modelos paramétricos (linear, quadrático, exponencial linearizado, raiz quadrada e potência da perda em escala log-log), além da avaliação comparativa com interpolação polinomial global de Newton ($12$ pontos, grau $11$).
+        \item Cálculo numérico das raízes para ambos os critérios de FDV pelos métodos da Bissecção e de Newton.
+        \item Estudos de aprofundamento sobre o \textbf{viés da linearização} no modelo exponencial (\textbf{A1.1}), o \textbf{modelo exponencial duplo} ajustado por Gauss-Newton (\textbf{A1.2}) e a \textbf{sensibilidade temporal} das previsões com diferentes frações do histórico (\textbf{A1.3}).
+    \end{itemize}
+
+    \item \textbf{O que não foi analisado:}
+    \begin{itemize}[leftmargin=1.2em]
+        \item A célula \textbf{B0007} do repositório da NASA foi excluída do escopo, pois seu ensaio experimental foi encerrado antes que a capacidade atingisse o patamar de $1{,}4\text{ Ah}$, inviabilizando a validação observada desse critério.
+        \item Registros de carga e espectroscopia de impedância eletroquímica presentes nos arquivos originais não foram modelados, restringindo-se a análise às capacidades medidas nos ciclos de descarga.
+        \item Variáveis externas de operação em campo --- como variações de temperatura ambiente, perfil de relevo, peso do condutor e taxas variáveis de descarga --- não integram os ensaios utilizados.
+        \item O aprofundamento referente ao MMQ ponderado (\textbf{A1.4}) não compõe o escopo desta versão do relatório.
+    \end{itemize}
+\end{itemize}
+
+\section{Dados}
+
+\subsection{Origem e disponibilidade}
+Os dados utilizados neste estudo provêm do conjunto público \textit{Battery Data Set}, elaborado por B. Saha e K. Goebel e disponibilizado pelo \textit{NASA Prognostics Data Repository} (NASA Ames Research Center). O repositório é de acesso livre e gratuito, sem necessidade de cadastro, podendo ser consultado diretamente no endereço eletrônico:
+\begin{center}
+    \makebox[\linewidth][c]{\scriptsize\url{https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/}}
+\end{center}
+Os arquivos foram acessados e extraídos pela equipe em 17 de novembro de 2026.
+
+O conjunto experimental consiste em ensaios de envelhecimento acelerado realizados em temperatura ambiente com células comerciais de íons de lítio do tipo \textbf{18650}, cuja capacidade nominal especificada pelo fabricante é de $2\text{ Ah}$. Cada ciclo operacional registrado na base de dados segue um protocolo controlado composto por três etapas:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Carga (\texttt{charge}):} Realizada em modo de corrente constante (CC) a $1{,}5\text{ A}$ até que a tensão da célula atinja $4{,}2\text{ V}$, seguida por regime de tensão constante (CV).
+    \item \textbf{Descarga (\texttt{discharge}):} Conduzida em modo de corrente constante (CC) a $2\text{ A}$ até uma tensão mínima estabelecida, etapa na qual a capacidade efetiva ($Q$) é medida.
+    \item \textbf{Impedância (\texttt{impedance}):} Medições periódicas da resistência interna ao longo do envelhecimento.
+\end{itemize}
+
+Os testes laboratoriais foram conduzidos continuamente até que as células atingissem o critério experimental de fim de vida adotado pela NASA, correspondente a uma perda de aproximadamente $30\%$ em relação à capacidade nominal (isto é, capacidade residual de $1{,}4\text{ Ah}$).
+
+\subsection{Variáveis, seleção e tratamento dos dados}
+
+A partir das estruturas originais fornecidas pelo repositório da NASA, foram extraídas duas variáveis fundamentais:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Ciclo de descarga ($k$):} Variável independente, discreta e adimensional ($k = 1, 2, \dots, 168$), que indexa sequencialmente cada operação completa de descarga da célula.
+    \item \textbf{Capacidade medida ($Q$):} Variável dependente, expressa em ampère-hora ($\text{Ah}$), obtida a partir de cada ciclo de descarga. Denomina-se $Q_0$ a capacidade registrada no primeiro ciclo ($k = 1$).
+\end{itemize}
+
+Para a condução do estudo, selecionaram-se as células \textbf{B0005}, \textbf{B0006} e \textbf{B0018}. A célula \textbf{B0007} foi descartada da análise porque seu ensaio experimental foi encerrado antes que a capacidade atingisse o patamar de $1{,}4\text{ Ah}$, o que inviabilizaria a verificação observada desse critério de fim de vida. A célula \textbf{B0005} foi adotada como referência, contabilizando $n = 168$ ciclos de descarga, com capacidade inicial $Q_0 = 1,8565\text{ Ah}$ e capacidade final $Q_{\text{final}} = 1,3251\text{ Ah}$. Já as células \textbf{B0006} ($n = 168$ ciclos, $Q_0 = 2,0353\text{ Ah}$ e $Q_{\text{final}} = 1,1857\text{ Ah}$) e \textbf{B0018} ($n = 132$ ciclos, $Q_0 = 1,8550\text{ Ah}$ e $Q_{\text{final}} = 1,3411\text{ Ah}$) foram reservadas para quantificar a dispersão entre unidades e estimar a faixa de incerteza das previsões.
+
+Com o objetivo de avaliar a capacidade de generalização e extrapolação dos modelos na célula principal (\textbf{B0005}), aplicou-se um particionamento: os primeiros $70\%$ dos ciclos ($k = 1$ até $k = 118$), arredondados para o inteiro mais próximo) compuseram o conjunto de \textbf{treino}, enquanto os $30\%$ restantes ($k = 119$ até $k = 168$) formaram o conjunto de \textbf{teste}. Para as células B0006 e B0018, empregaram-se todos os ciclos disponíveis na etapa de comparação entre unidades.
+
+Quanto ao tratamento dos dados e à filtragem de pontos, mantiveram-se integralmente os picos de regeneração presentes nas séries. Como essas recuperações pontuais de capacidade refletem um fenômeno eletroquímico real e não erros de medição, sua preservação garante maior fidelidade ao ajuste. A única remoção de pontos ocorreu especificamente na etapa de linearização logarítmica do modelo de potência da perda (\textbf{M5}, dado por $1 - Q/Q_0 = a\,k^z$), uma vez que a perda relativa $F = 1 - Q/Q_0$ deve ser estritamente positiva para admitir logaritmo. Desse modo, excluíram-se do conjunto de treino apenas o primeiro ciclo ($k = 1$, onde $F = 0$) e os eventuais pontos em que picos de regeneração elevaram a capacidade medida acima de $Q_0$ ($F \le 0$), totalizando 1 ponto removido exclusivamente para o ajuste desse modelo.
+
+\subsection{Comportamento e valores observados}
+O gráfico a seguir mostra a disposição da capacidade $Q$ da célula \textbf{B0005} em função do ciclo atual $k$:
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[trim={0 22pt 0 0},clip,width=0.95\linewidth]{tarefa1_dados.png}
+    \caption{Capacidade de descarga $Q$ ($\text{Ah}$) em função do ciclo $k$ para a célula B0005, com destaque para os picos de regeneração e os patamares de fim de vida (critério VoltaVerde $0{,}8\,Q_0$ e critério NASA $1{,}4\text{ Ah}$).}
+    \label{fig:dados_brutos}
+\end{figure}
+
+Conforme observado na Figura~\ref{fig:dados_brutos}, há uma tendência de queda da capacidade efetiva $Q$ da célula \textbf{B0005} ao longo do envelhecimento. Além disso, ocorreram nesse ensaio $7$ picos de regeneração (destacados em vermelho) nos quais a capacidade apresenta recuperações temporárias, e como mencionado anteriormente, foram preservadas por representarem um fenômeno eletroquímico real, e portanto trazem mais fidelidade física ao ajuste do MMQ. 
+
+A análise das retas horizontais evidencia a diferença prática entre os dois critérios de fim de vida:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Critério interno da VoltaVerde Mobilidade S.A. ($Q = 0{,}8\,Q_0$):} Representado pela reta vermelha (aproximadamente $1{,}49\text{ Ah}$), é atingido pela primeira vez no ciclo observado \textbf{$k = 101$}, ainda dentro da janela temporal pertencente ao conjunto de treino ($k \le 118$).
+    \item \textbf{Critério do fornecedor / NASA ($Q = 1{,}4\text{ Ah}$):} Representado pela reta verde ($70\%$ da capacidade nominal de $2\text{ Ah}$), é atingido pela primeira vez apenas no ciclo observado \textbf{$k = 125$}, situando-se na região de teste ($k > 118$) e exigindo, portanto, capacidade real de extrapolação futura pelos modelos matemáticos.
+\end{itemize}
+
+% ==================== SEÇÃO 4: METODOLOGIA ====================
+\section{Metodologia}
+
+\subsection{Modelos e Ajuste por Mínimos Quadrados}
+Para descrever a evolução da capacidade de descarga $Q(k)$ ao longo dos ciclos $k$ na célula principal (\textbf{B0005}), foram formulados cinco modelos matemáticos distintos, ajustados exclusivamente sobre o conjunto de treino ($n = 118$ ciclos iniciais) pelo Método dos Mínimos Quadrados (MMQ):
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{M1 (Linear):} $Q(k) = c_1 + c_2 k$
+    \item \textbf{M2 (Quadrático):} $Q(k) = c_1 + c_2 k + c_3 k^2$
+    \item \textbf{M3 (Exponencial):} $Q(k) = a\,e^{b k}$
+    \item \textbf{M4 (Raiz quadrada):} $Q(k) = c_1 + c_2 \sqrt{k}$
+    \item \textbf{M5 (Potência da perda):} $1 - \dfrac{Q(k)}{Q_0} = a\,k^z \iff Q(k) = Q_0\left(1 - a\,k^z\right)$
+\end{itemize}
+
+Os modelos \textbf{M1}, \textbf{M2} e \textbf{M4} são lineares nos parâmetros e foram ajustados diretamente na escala original ($\text{Ah}$) por meio da montagem da matriz de planejamento $A$ (com colunas $[1 \;\; k]$, $[1 \;\; k \;\; k^2]$ e $[1 \;\; \sqrt{k}]$, respectivamente) e resolução do sistema sobredeterminado $A\mathbf{c} \approx \mathbf{Q}$ via fatoração QR no MATLAB (\texttt{A\textbackslash Q}), equivalente às equações normais $(A^T A)\mathbf{c} = A^T\mathbf{Q}$.
+
+\subsubsection{Dedução das Equações Normais para o Modelo Linear (M1)}
+No modelo linear $Q(k) = c_1 + c_2 k$, busca-se minimizar a soma dos quadrados dos resíduos sobre os $n = 118$ pontos de treino:
+\begin{equation}
+    S_r(c_1, c_2) = \sum_{i=1}^{n} \left( Q_i - c_1 - c_2 k_i \right)^2
+\end{equation}
+Igualando a zero as derivadas parciais $\dfrac{\partial S_r}{\partial c_1} = 0$ e $\dfrac{\partial S_r}{\partial c_2} = 0$, obtém-se o sistema linear $2 \times 2$ das equações normais:
+\begin{equation}
+    \begin{bmatrix}
+        n & \sum_{i=1}^{n} k_i \\[6pt]
+        \sum_{i=1}^{n} k_i & \sum_{i=1}^{n} k_i^2
+    \end{bmatrix}
+    \begin{bmatrix}
+        c_1 \\[6pt]
+        c_2
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        \sum_{i=1}^{n} Q_i \\[6pt]
+        \sum_{i=1}^{n} k_i Q_i
+    \end{bmatrix}
+\end{equation}
+
+Substituindo os somatórios calculados a partir dos dados de treino da célula \textbf{B0005} ($n = 118$, $\sum k_i = 7\,021$, $\sum k_i^2 = 554\,659$, $\sum Q_i = 196{,}8\text{ Ah}$ e $\sum k_i Q_i = 1{,}116 \times 10^4\text{ Ah}$), resulta o sistema numérico:
+\begin{equation}
+    \begin{bmatrix}
+        118 & 7\,021 \\
+        7\,021 & 554\,659
+    \end{bmatrix}
+    \begin{bmatrix}
+        c_1 \\
+        c_2
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        196{,}8 \\
+        11\,160
+    \end{bmatrix}
+\end{equation}
+cuja solução fornece os coeficientes $c_1 \approx 1{,}9066\text{ Ah}$ (capacidade inicial extrapolada no intercepto) e $c_2 \approx -0{,}004014\text{ Ah/ciclo}$ (taxa média de perda de capacidade por ciclo de descarga).
+
+\subsubsection{Linearizações Aplicadas (Modelos M3 e M5)}
+Para ajustar os modelos não lineares \textbf{M3} e \textbf{M5} pelo MMQ linear clássico, aplicaram-se transformações logarítmicas:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Linearização de M3:} Aplicando o logaritmo natural em ambos os lados de $Q = a\,e^{bk}$, obtém-se a relação linear $\ln Q = \ln a + b k$. Ajustando-se o modelo linear $y = \alpha + b k$ com $y = \ln Q$, recupera-se $a = e^{\alpha}$.
+    \item \textbf{Linearização de M5:} Definindo a perda relativa de capacidade $F = 1 - Q/Q_0$ e aplicando o logaritmo natural em $F = a\,k^z$, obtém-se a equação log-log $\ln F = \ln a + z \ln k$. Ajustando-se $w = \beta + z u$ (com $w = \ln F$ e $u = \ln k$) exclusivamente sobre os pontos de treino em que $F > 0$ e $k > 1$, recupera-se $a = e^{\beta}$.
+\end{itemize}
+
+\subsection{Métricas de Avaliação e Seleção de Modelos}
+Para comparar o desempenho dos cinco modelos em bases equivalentes, todas as predições $\hat{Q}_i$ foram reconvertidas para a \textbf{escala original ($\text{Ah}$)} antes do cálculo das métricas de erro. Avaliaram-se a raiz do erro quadrático médio ($\text{RMSE}$) nos conjuntos de treino e de teste, além do coeficiente de determinação ($R^2$) no conjunto de treino:
+\begin{equation}
+    \text{RMSE} = \sqrt{\frac{1}{m}\sum_{i=1}^{m}\left(Q_i - \hat{Q}_i\right)^2}, \qquad
+    R^2 = 1 - \frac{\sum_{i=1}^{n_{\text{treino}}}\left(Q_i - \hat{Q}_i\right)^2}{\sum_{i=1}^{n_{\text{treino}}}\left(Q_i - \bar{Q}\right)^2}
+\end{equation}
+em que $m$ denota o número de amostras do respectivo subconjunto e $\bar{Q}$ representa a média das capacidades observadas no treino.
+
+\subsection{Determinação do Fim de Vida via Zeros de Funções}
+Para estimar o ciclo crítico $k^*$ em que a célula atinge o fim de vida segundo os dois critérios estabelecidos ($Q_{\text{FDV}} = 0{,}8\,Q_0$ e $Q_{\text{FDV}} = 1{,}4\text{ Ah}$), formulou-se o problema de busca de raízes para os dois melhores modelos selecionados (\textbf{Modelo 1} e \textbf{Modelo 3}):
+\begin{equation}
+    f(k) = Q_{\text{modelo}}(k) - Q_{\text{FDV}} = 0
+\end{equation}
+
+As raízes foram determinadas numericamente por dois métodos iterativos distintos:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Método da Bissecção:} Baseado no Teorema de Bolzano, parte de um intervalo inicial $[a, b]$ no qual $f(a)\cdot f(b) < 0$, subdividindo-o sucessivamente ao meio até atingir a precisão desejada. Os intervalos foram definidos separadamente para cada modelo e critério:
+    \begin{itemize}[leftmargin=1.2em]
+        \item Critério $Q_{\text{FDV}} = 0{,}8\,Q_0$: M1, intervalo $[104,\,105]$; M3, intervalo $[105,\,106]$ ciclos.
+        \item Critério $Q_{\text{FDV}} = 1{,}4\text{ Ah}$: M1, intervalo $[125,\,126]$; M3, intervalo $[129,\,130]$ ciclos.
+    \end{itemize}
+    \item \textbf{Método de Newton:} Utiliza a aproximação linear local $k^{(j+1)} = k^{(j)} - \dfrac{f(k^{(j)})}{f'(k^{(j)})}$, empregando as derivadas analíticas $f'(k)$ de cada modelo. Os chutes iniciais foram escolhidos próximos às respectivas raízes:
+    \begin{itemize}[leftmargin=1.2em]
+        \item Critério $Q_{\text{FDV}} = 0{,}8\,Q_0$: M1, $k^{(0)} = 104$; M3, $k^{(0)} = 105$.
+        \item Critério $Q_{\text{FDV}} = 1{,}4\text{ Ah}$: M1, $k^{(0)} = 125$; M3, $k^{(0)} = 129$.
+    \end{itemize}
+    \item \textbf{Critério de Parada:} Em ambos os algoritmos, adotou-se a regra de parada R2 com tolerância $\varepsilon = 10^{-8}$ e limite máximo de $100$ iterações.
+\end{itemize}
+
+\subsection{Avaliação da Interpolação Polinomial}
+Para demonstrar por que métodos de interpolação exata são inadequados para extrapolar o fim de vida, selecionaram-se $12$ pontos aproximadamente equidistantes ao longo da série completa da célula \textbf{B0005}, por meio da indexação \texttt{idx = round(linspace(1, n, 12))}. 
+
+A partir desses $12$ pares $(k, Q)$, construiu-se o polinômio interpolador de Newton (de grau $11$) utilizando o método das diferenças divididas. Em seguida, o polinômio resultante foi avaliado sobre uma malha refinada desde o ciclo inicial ($k = 1$) até $15\%$ além do horizonte experimental ($k = 1{,}15\,k_{\max}$), permitindo comparar visualmente seu comportamento oscilatório frente à curva suavizada do melhor modelo de Mínimos Quadrados.
+
+\subsection{Estimativa da Faixa de Incerteza entre Células }
+Como todas as etapas anteriores baseiam-se exclusivamente na célula \textbf{B0005}, torna-se necessário quantificar o quanto o momento de troca varia entre diferentes unidades do mesmo lote de fabricação. Para isso, o modelo matemático de melhor desempenho será reajustado utilizando a série completa de ciclos das células \textbf{B0006} e \textbf{B0018}.
+
+Com os parâmetros obtidos para cada uma das três unidades (\textbf{B0005}, \textbf{B0006} e \textbf{B0018}), calculam-se os respectivos ciclos previstos de fim de vida segundo ambos os critérios ($Q_{\text{FDV}} = 0{,}8\,Q_0$ e $Q_{\text{FDV}} = 1{,}4\text{ Ah}$). A dispersão observada entre os resultados das três células define a \textbf{faixa de incerteza} operacional apresentada ao cliente.
+
+\subsection{Metodologia dos Estudos de Aprofundamento (A1.1, A1.2 e A1.3)}
+Complementarmente ao núcleo do projeto, conduziram-se três investigações metodológicas específicas:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Viés da Linearização via Gauss-Newton (A1.1):} Como a regressão linear sobre $\ln Q$ minimiza os resíduos na escala logarítmica (atribuindo pesos implícitos distintos aos erros na escala original), reajustou-se o modelo exponencial $Q(k) = a\,e^{bk}$ diretamente na escala original ($\text{Ah}$) pelo método iterativo de Gauss-Newton. Partindo dos parâmetros obtidos na linearização como chute inicial, atualizou-se o vetor de parâmetros $\boldsymbol{\theta} = [a \;\; b]^T$ a cada passo por meio da matriz Jacobiana $J$ das derivadas parciais ($\partial Q/\partial a = e^{bk}$ e $\partial Q/\partial b = a\,k\,e^{bk}$), adotando como critério de parada a tolerância de erro $\varepsilon = 10^{-10}$, sem imposição de limite máximo de iterações.
+    \item \textbf{Modelo Exponencial Duplo (A1.2):} Como alternativa ao modelo M3 de uma única exponencial, investigou-se o modelo $Q(k) = a\,e^{bk} + c\,e^{dk}$, utilizado na literatura para esses dados (He et al., 2011), que representa a degradação como a soma de duas componentes exponenciais. O ajuste foi realizado na escala original dos dados de treino pelo método de Gauss-Newton, com $\boldsymbol{\theta} = [a \;\; b \;\; c \;\; d]^T$. As colunas da Jacobiana correspondem a $\partial Q/\partial a = e^{bk}$, $\partial Q/\partial b = a\,k\,e^{bk}$, $\partial Q/\partial c = e^{dk}$ e $\partial Q/\partial d = c\,k\,e^{dk}$. Como os parâmetros aparecem de forma não linear e podem interagir entre si, a convergência e o ajuste obtido são sensíveis aos valores iniciais; chutes inadequados podem resultar em convergência lenta, ajuste insatisfatório ou não convergência. Por isso, os parâmetros iniciais devem ser escolhidos com cuidado e a convergência deve ser verificada.
+    \item \textbf{Sensibilidade Temporal da Previsão (A1.3):} Para avaliar a antecedência mínima com que a VoltaVerde pode prever o fim de vida ($1{,}4\text{ Ah}$) de forma confiável a partir do histórico inicial de operação, repetiu-se o ajuste dos dois melhores modelos e o cálculo do ciclo crítico utilizando janelas crescentes de treino correspondentes aos primeiros $40\%$, $50\%$, $60\%$ e $70\%$ dos ciclos da célula \textbf{B0005}, analisando-se a curva do erro de previsão (em ciclos) em função da fração de dados empregada.
+\end{enumerate}
+
+% ==================== SEÇÃO 5: RESULTADOS ====================
+\section{Resultados}
+
+\subsection{Comparação dos Modelos de Ajuste (M1 a M5)}
+Os cinco modelos foram ajustados nos primeiros $118$ ciclos da célula \textbf{B0005} ($70\%$ dos dados) e avaliados no treino e na previsão dos $50$ ciclos finais ($30\%$ de teste). A Tabela~\ref{tab:comparacao_modelos} mostra os parâmetros calculados (com quatro algarismos significativos) e os erros na escala original ($\text{Ah}$).
+
+\begin{table}[H]
+    \centering
+    \caption{Comparação dos parâmetros ajustados e métricas de erro na escala original ($\text{Ah}$) para os modelos M1 a M5 na célula B0005.}
+    \label{tab:comparacao_modelos}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{4.6cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{1.6cm} @{}}
+        \toprule
+        \textbf{Modelo} & \textbf{Parâmetros (4 alg. sig.)} & \textbf{RMSE Treino ($\text{Ah}$)} & \textbf{RMSE Teste ($\text{Ah}$)} & \textbf{$R^2$ Treino} \\
+        \midrule
+        \textbf{M1 (Linear)}         & $c_1 = 1{,}909,\; c_2 = -0{,}004048$ & $0{,}03135$ & $0{,}03162$ & $0{,}9509$ \\
+        \textbf{M2 (Quadrático)}     & $c_1 = 1{,}859,\; c_2 = -0{,}001576,$ \newline $c_3 = -2{,}077\times 10^{-5}$ & $0{,}02276$ & $0{,}1634$ & $0{,}9741$ \\
+        \textbf{M3 (Exponencial)}    & $a = 1{,}924,\; b = -0{,}002462$ & $0{,}03525$ & $0{,}01771$ & $0{,}9378$ \\
+        \textbf{M4 (Raiz)}           & $c_1 = 2{,}044,\; c_2 = -0{,}05163$ & $0{,}05386$ & $0{,}0807$ & $0{,}8549$ \\
+        \textbf{M5 (Potência Perda)} & $a = 0{,}001012,\; z = 1{,}092$ & $0{,}0522$ & $0{,}0844$ & $0{,}8637$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Na Tabela~\ref{tab:comparacao_modelos}, o modelo quadrático (\textbf{M2}) teve o menor erro no treino ($\text{RMSE}_{\text{treino}} = 0{,}02276\text{ Ah}$ e $R^2 = 0{,}9741$), mas apresentou o pior resultado no teste ($\text{RMSE}_{\text{teste}} = 0{,}1634\text{ Ah}$). Já os modelos \textbf{M3 (Exponencial)} e \textbf{M1 (Linear)} alcançaram os menores erros de previsão ($\text{RMSE}_{\text{teste}}$ de $0{,}01771\text{ Ah}$ e $0{,}03162\text{ Ah}$), sendo escolhidos como os dois melhores para estimar o fim de vida.
+
+A Figura~\ref{fig:curvas_ajustadas} mostra as cinco curvas ajustadas em todo o período de ensaio, e a Figura~\ref{fig:residuos_treino} compara os erros (resíduos) de treino dos dois modelos escolhidos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[trim={0 22pt 0 0},clip,width=0.95\linewidth]{../figuras/tarefa3_curvas_ajustadas.png}
+    \caption{Dados de treino e teste da célula B0005 e curvas ajustadas dos modelos M1 a M5, estendidas ao intervalo completo de ciclos.}
+    \label{fig:curvas_ajustadas}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{tarefa3_residuos_treino.png}
+    \refstepcounter{figure}
+    \label{fig:residuos_treino}
+\end{figure}
+
+Na Figura~\ref{fig:curvas_ajustadas}, a curva de \textbf{M2} cai rápido demais após $k = 118$ e se afasta dos dados reais de teste, enquanto \textbf{M3} e \textbf{M1} seguem a tendência geral de queda. Na Figura~\ref{fig:residuos_treino}, os erros dos dois modelos variam em torno de zero dentro de $\pm 0{,}08\text{ Ah}$, com picos positivos nos ciclos de regeneração.
+
+\subsection{Previsão do Fim de Vida e Convergência Numérica}
+Para achar o ciclo $k^*$ dos critérios $Q_{\text{FDV}} = 0{,}8\,Q_0$ ($1{,}4852\text{ Ah}$, observado em $k = 101$) e $Q_{\text{FDV}} = 1{,}4\text{ Ah}$ (observado em $k = 125$), usaram-se os métodos da Bissecção e de Newton nas equações de \textbf{M3 (Exponencial)} e \textbf{M1 (Linear)}. A Tabela~\ref{tab:resumo_fdv} reúne os ciclos previstos e os erros em relação aos valores reais.
+
+Para comparação, as soluções analíticas são $k^*=(Q_{\text{FDV}}-d_1)/d_2$ para M1 e $k^*=\ln(Q_{\text{FDV}}/a)/b$ para M3. A Tabela~\ref{tab:resumo_fdv} apresenta os resultados de ambos os métodos numéricos, o número de iterações, a solução analítica e o ciclo observado.
+
+\begin{table}[H]
+    \centering
+    \caption{Raízes numéricas e analíticas para os dois modelos e critérios de fim de vida da célula B0005.}
+    \label{tab:resumo_fdv}
+    \renewcommand{\arraystretch}{1.25}
+    \footnotesize
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{} l c r r r r @{}}
+        \toprule
+        \textbf{Critério} & \textbf{Modelo} & \textbf{Obs. $k$} & \textbf{Bissecção $k^*$ (it.)} & \textbf{Newton $k^*$ (it.)} & \textbf{Analítica $k^*$} \\
+        \midrule
+        $0{,}8\,Q_0$ & M1 & 101 & $104{,}67244434$ (20) & $104{,}67244405$ (2) & $104{,}67244405$ \\
+        $0{,}8\,Q_0$ & M3 & 101 & $105{,}17156696$ (20) & $105{,}17156686$ (3) & $105{,}17156686$ \\
+        $1{,}4\text{ Ah}$ & M1 & 125 & $125{,}71709156$ (20) & $125{,}71709223$ (2) & $125{,}71709223$ \\
+        $1{,}4\text{ Ah}$ & M3 & 125 & $129{,}16603374$ (20) & $129{,}16603289$ (3) & $129{,}16603289$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+As diferenças absolutas entre as raízes numéricas e analíticas, assim como os erros arredondados em relação ao primeiro ciclo observado abaixo do limiar, estão na Tabela~\ref{tab:comparacao_raizes}. O método de Newton converge em 2 iterações para M1 e 3 para M3; a Bissecção requer 20 iterações nos quatro casos.
+
+\begin{table}[H]
+    \centering
+    \caption{Diferenças entre as raízes numéricas e analíticas e erro em relação ao ciclo observado.}
+    \label{tab:comparacao_raizes}
+    \renewcommand{\arraystretch}{1.2}
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{@{} l r r r @{}}
+        \toprule
+        \textbf{Critério / modelo} & \shortstack{\textbf{Bissecção vs.}\\\textbf{analítica (ciclos)}} & \shortstack{\textbf{Newton vs.}\\\textbf{analítica (ciclos)}} & \shortstack{\textbf{Erro observado}\\\textbf{(ciclos)}} \\
+        \midrule
+        $0{,}8\,Q_0$ / M1 & $2{,}9\times10^{-7}$ & $\approx 0$ & 4 \\
+        $0{,}8\,Q_0$ / M3 & $1{,}1\times10^{-7}$ & $\approx 0$ & 4 \\
+        $1{,}4\text{ Ah}$ / M1 & $6{,}7\times10^{-7}$ & $\approx 0$ & 1 \\
+        $1{,}4\text{ Ah}$ / M3 & $8{,}5\times10^{-7}$ & $\approx 0$ & 4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent Os históricos completos de iteração para o caso M3 com $Q_{\text{FDV}}=0{,}8\,Q_0$ são apresentados separadamente: a Tabela~\ref{tab:iteracoes_bisseccao} contém a Bissecção e a Tabela~\ref{tab:iteracoes_newton}, o método de Newton.
+
+\begin{table}[H]
+    \centering
+    \caption{Histórico de iterações da Bissecção para M3 no critério $Q_{\text{FDV}}=0{,}8\,Q_0$ ($\varepsilon=10^{-8}$).}
+    \label{tab:iteracoes_bisseccao}
+    \renewcommand{\arraystretch}{1.05}
+    \setlength{\tabcolsep}{5pt}
+    \scriptsize
+    \begin{tabular}{@{} r r r r @{}}
+        \toprule
+        \textbf{Iteração} & \textbf{$k^{(j)}$} & \textbf{$f(k^{(j)})$ (Ah)} & \textbf{$|k^{(j)}-k^{(j-1)}|$} \\
+        \midrule
+        1 & $105{,}50000000$ & $-1{,}20035774\times10^{-3}$ & $1{,}000\times10^{0}$ \\
+        2 & $105{,}25000000$ & $-2{,}86745741\times10^{-4}$ & $2{,}500\times10^{-1}$ \\
+        3 & $105{,}12500000$ & $1{,}70271161\times10^{-4}$ & $1{,}250\times10^{-1}$ \\
+        4 & $105{,}18750000$ & $-5{,}82548696\times10^{-5}$ & $6{,}250\times10^{-2}$ \\
+        5 & $105{,}15625000$ & $5{,}60037505\times10^{-5}$ & $3{,}125\times10^{-2}$ \\
+        6 & $105{,}17187500$ & $-1{,}12665835\times10^{-6}$ & $1{,}562\times10^{-2}$ \\
+        7 & $105{,}16406250$ & $2{,}74382714\times10^{-5}$ & $7{,}812\times10^{-3}$ \\
+        8 & $105{,}16796875$ & $1{,}31557378\times10^{-5}$ & $3{,}906\times10^{-3}$ \\
+        9 & $105{,}16992188$ & $6{,}01452257\times10^{-6}$ & $1{,}953\times10^{-3}$ \\
+        10 & $105{,}17089844$ & $2{,}44392782\times10^{-6}$ & $9{,}766\times10^{-4}$ \\
+        11 & $105{,}17138672$ & $6{,}58633660\times10^{-7}$ & $4{,}883\times10^{-4}$ \\
+        12 & $105{,}17163086$ & $-2{,}34012614\times10^{-7}$ & $2{,}441\times10^{-4}$ \\
+        13 & $105{,}17150879$ & $2{,}12310456\times10^{-7}$ & $1{,}221\times10^{-4}$ \\
+        14 & $105{,}17156982$ & $-1{,}08510958\times10^{-8}$ & $6{,}104\times10^{-5}$ \\
+        15 & $105{,}17153931$ & $1{,}00729676\times10^{-7}$ & $3{,}052\times10^{-5}$ \\
+        16 & $105{,}17155457$ & $4{,}49392890\times10^{-8}$ & $1{,}526\times10^{-5}$ \\
+        17 & $105{,}17156219$ & $1{,}70440966\times10^{-8}$ & $7{,}629\times10^{-6}$ \\
+        18 & $105{,}17156601$ & $3{,}09650017\times10^{-9}$ & $3{,}815\times10^{-6}$ \\
+        19 & $105{,}17156792$ & $-3{,}87729782\times10^{-9}$ & $1{,}907\times10^{-6}$ \\
+        20 & $105{,}17156696$ & $-3{,}90398824\times10^{-10}$ & $9{,}537\times10^{-7}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Histórico de iterações do método de Newton para M3 no critério $Q_{\text{FDV}}=0{,}8\,Q_0$ ($k^{(0)}=105$, $\varepsilon=10^{-8}$).}
+    \label{tab:iteracoes_newton}
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{5pt}
+    \small
+    \begin{tabular}{@{} r r r r @{}}
+        \toprule
+        \textbf{Iteração} & \textbf{$k^{(j)}$} & \textbf{$f(k^{(j)})$ (Ah)} & \textbf{$|k^{(j)}-k^{(j-1)}|$} \\
+        \midrule
+        0 & $105{,}00000000$ & --- & --- \\
+        1 & $105{,}17153063$ & $1{,}32456213\times10^{-7}$ & $1{,}715\times10^{-1}$ \\
+        2 & $105{,}17156686$ & $5{,}77315973\times10^{-15}$ & $3{,}623\times10^{-5}$ \\
+        3 & $105{,}17156686$ & $0$ & $1{,}577\times10^{-12}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Interpolação Polinomial versus Mínimos Quadrados}
+A Figura~\ref{fig:interpolacao_mmq} compara o polinômio interpolador de Newton de grau $11$ (feito com $12$ pontos igualmente espaçados) com o ajuste por Mínimos Quadrados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{tarefa5_interpolacao.png}
+    \refstepcounter{figure}
+    \label{fig:interpolacao_mmq}
+\end{figure}
+
+Na Figura~\ref{fig:interpolacao_mmq}, forçar a curva a passar exatamente pelos $12$ pontos gera fortes oscilações nas pontas (Fenômeno de Runge): o polinômio cai para cerca de $1{,}15\text{ Ah}$ no início e passa de $1{,}90\text{ Ah}$ perto do ciclo $160$. Além disso, após $k = 168$, a curva dispara para $-\infty$, tornando impossível qualquer previsão futura. Já o MMQ suaviza essas variações e mantém uma linha estável para projeções.
+
+\subsection{Faixa de Incerteza entre Diferentes Células}
+Para medir a variação entre unidades, a Tarefa 6 ajustou o modelo \textbf{M3} separadamente aos primeiros $70\%$ dos ciclos de cada célula. A Tabela~\ref{tab:incerteza_celulas} compara o primeiro ciclo observado abaixo de cada limiar com a previsão do modelo e apresenta o erro absoluto correspondente.
+
+\begin{table}[H]
+    \centering
+    \caption{Previsão e ciclo observado de fim de vida pelo modelo M3, ajustado com 70\% dos dados de cada célula.}
+    \label{tab:incerteza_celulas}
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{} l l r r r r r @{}}
+        \toprule
+        \textbf{Célula} & \textbf{Critério} & \textbf{Limiar (Ah)} & \textbf{Obs. (ciclo)} & \textbf{Prev. M3 (ciclo)} & \textbf{Erro (ciclos)} & \textbf{Erro (\%)} \\
+        \midrule
+        B0005 & $0{,}8\,Q_0$ & $1{,}485$ & 101 & $105{,}17$ & $4{,}17$ & $4{,}1$ \\
+        B0005 & $1{,}4\text{ Ah}$ & $1{,}400$ & 125 & $129{,}17$ & $4{,}17$ & $3{,}3$ \\
+        B0006 & $0{,}8\,Q_0$ & $1{,}628$ & 61 & $63{,}12$ & $2{,}12$ & $3{,}5$ \\
+        B0006 & $1{,}4\text{ Ah}$ & $1{,}400$ & 109 & $105{,}24$ & $3{,}76$ & $3{,}5$ \\
+        B0018 & $0{,}8\,Q_0$ & $1{,}484$ & 75 & $78{,}30$ & $3{,}30$ & $4{,}4$ \\
+        B0018 & $1{,}4\text{ Ah}$ & $1{,}400$ & 97 & $98{,}59$ & $1{,}59$ & $1{,}6$ \\
+        \midrule
+        \textbf{Faixa M3} & $0{,}8\,Q_0$ & --- & --- & \textbf{$63{,}12$ -- $105{,}17$} & --- & --- \\
+        \textbf{Faixa M3} & $1{,}4\text{ Ah}$ & --- & --- & \textbf{$98{,}59$ -- $129{,}17$} & --- & --- \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+As duas faixas intercelulares correspondem, respectivamente, aos critérios $0{,}8\,Q_0$ e $1{,}4\text{ Ah}$; representam o mínimo e o máximo das previsões entre as três células, não um intervalo estatístico de confiança. Considerando as seis comparações, o erro absoluto médio foi de \textbf{3,19 ciclos} e o erro percentual médio foi de \textbf{3,4\%}.
+
+\subsection{Resultados dos Estudos de Aprofundamento}
+
+\subsubsection{Viés da Linearização no Modelo Exponencial (A1.1)}
+O ajuste direto pelo método de Gauss-Newton na escala original ($\text{Ah}$) convergiu em $4$ iterações (com tolerância $\varepsilon = 10^{-10}$), usando os valores linearizados da Tarefa 3 como ponto de partida. A Tabela~\ref{tab:vies_linearizacao} compara os dois métodos.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparação entre o modelo exponencial M3 ajustado por linearização logarítmica e por Gauss-Newton na escala original (célula B0005).}
+    \label{tab:vies_linearizacao}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{5.8cm} >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{2.8cm} @{}}
+        \toprule
+        \textbf{Métrica / Grandeza} & \textbf{M3 Linearizado ($\ln Q$)} & \textbf{M3 Gauss-Newton ($\text{Ah}$)} & \textbf{Diferença} \\
+        \midrule
+        Parâmetro $a$ ($\text{Ah}$)               & $1{,}924$      & $1{,}917$      & $-0{,}006853$ \\
+        Parâmetro $b$ ($1/\text{ciclo}$)          & $-0{,}002462$  & $-0{,}002395$  & $+6{,}668\times 10^{-5}$ \\
+        Soma dos Quadrados $S_r$ ($\text{Ah}^2$)  & $0{,}1466$     & $0{,}1449$     & $-0{,}001703$ \\
+        $\text{RMSE}$ Treino ($\text{Ah}$)        & $0{,}03525$    & $0{,}03505$    & $-0{,}0002053$ \\
+        $\text{RMSE}$ Teste ($\text{Ah}$)         & $0{,}01771$    & $0{,}02106$    & $+0{,}003348$ \\
+        $R^2$ Treino                              & $0{,}9378$     & $0{,}9386$     & $+0{,}0007217$ \\
+        \midrule
+        FDV $0{,}8\,Q_0$ (ciclos)                 & $105$          & $107$          & $+2$ \\
+        Erro vs. Observado ($k = 101$)            & $+4$           & $+6$           & $+2$ \\
+        FDV $1{,}4\text{ Ah}$ (ciclos)            & $129$          & $131$          & $+2$ \\
+        Erro vs. Observado ($k = 125$)            & $+4$           & $+6$           & $+2$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Como a capacidade $Q$ muda pouco (de $1{,}8565\text{ Ah}$ para $1{,}3251\text{ Ah}$), o efeito da linearização logarítmica é pequeno: a soma dos quadrados dos erros na escala original cai apenas $0{,}001703\text{ Ah}^2$ (de $0{,}1466\text{ Ah}^2$ para $0{,}1449\text{ Ah}^2$) e os ciclos previstos mudam em apenas $+2$ ciclos (de $105$ para $107$ no critério $0{,}8\,Q_0$, e de $129$ para $131$ no critério $1{,}4\text{ Ah}$). Na prática, essa diferença de $2$ ciclos não afeta o planejamento de troca da VoltaVerde diante da variação natural entre baterias.
+
+\subsubsection{Ajuste do Modelo Exponencial Duplo (A1.2)}
+O aprofundamento A1.2 testa uma nova forma de representar a degradação da capacidade, somando duas exponenciais:
+\[
+    Q(x) = a e^{bx} + c e^{dx}, \qquad x = \frac{k}{100}.
+\]
+Como esse modelo não pode ser linearizado, seus parâmetros foram estimados por Gauss-Newton usando os primeiros $70\%$ dos dados da célula \textbf{B0005}. O algoritmo é sensível ao ponto inicial: no ajuste padrão de \texttt{aprA1\_2.m}, o vetor inicial parte da regressão linearizada do modelo M3 para $a$ e $b$, e usa $c_0=-0{,}01Q_0$ e $d_0=-2$. A Tabela~\ref{tab:parametros_exp_dupla} compara os parâmetros iniciais com as soluções finais de Gauss-Newton e de \texttt{leasqr}, ambas calculadas pelo script.
+
+\begin{table}[H]
+    \centering
+    \caption{Parâmetros do modelo exponencial duplo no ajuste padrão de B0005, com $x=k/100$.}
+    \label{tab:parametros_exp_dupla}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{} l r r r @{}}
+        \toprule
+        \textbf{Parâmetro} & \textbf{Inicial $p_0$} & \textbf{Final Gauss-Newton $p_f$} & \textbf{Final \texttt{leasqr} $p_j$} \\
+        \midrule
+        $a$ & $1{,}9240965941$ & $2{,}1296228070$ & $2{,}1296227474$ \\
+        $b$ & $-0{,}2461826163$ & $-0{,}3510183813$ & $-0{,}3510183601$ \\
+        $c$ & $-0{,}0185648700$ & $-0{,}3142585014$ & $-0{,}3142584538$ \\
+        $d$ & $-2{,}0000000000$ & $-3{,}5514939225$ & $-3{,}5514948139$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+No ajuste padrão, Gauss-Newton convergiu em $38$ iterações, com $S=0{,}0401309673$ e $\text{RMSE}=0{,}0184416090\text{ Ah}$. A Figura~\ref{fig:ajuste_exp_dupla} mostra a curva ajustada por esse método. Os parâmetros de \texttt{leasqr} são praticamente iguais, servindo como comparação independente do resultado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{aprofundamento_A1_2_modelo_dupla_exp_B0005.png}
+    \caption{Ajuste do modelo exponencial duplo aos dados de treino de B0005 pelo método de Gauss-Newton.}
+    \label{fig:ajuste_exp_dupla}
+\end{figure}
+
+Para avaliar o efeito do ponto inicial, o arquivo \texttt{convergencias\_p0\_pf.txt} apresenta $44$ combinações detalhadas e informa $718$ combinações convergentes no total. Nos $44$ casos listados, diferentes vetores iniciais chegaram, com quatro casas decimais, a $p_f=[2{,}1296;\,-0{,}3510;\,-0{,}3143;\,-3{,}5515]$, com $S=0{,}040131$ e $\text{RMSE}=0{,}018442\text{ Ah}$. A Tabela~\ref{tab:chutes_exp_dupla} exibe exemplos com variação dos quatro parâmetros iniciais; o número de iterações muda mesmo quando o resultado final é o mesmo.
+
+\begin{table}[H]
+    \centering
+    \caption{Exemplos de parâmetros iniciais que convergiram para a mesma solução no modelo exponencial duplo.}
+    \label{tab:chutes_exp_dupla}
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{6pt}
+    \small
+    \begin{tabular}{@{} c l r @{}}
+        \toprule
+        \textbf{Caso} & \textbf{Chute inicial $p_0=[a_0,b_0,c_0,d_0]$} & \textbf{Iterações} \\
+        \midrule
+        01 & $[1{,}924;\,-0{,}246;\,-0{,}0019;\,-5{,}00]$ & 32 \\
+        04 & $[1{,}924;\,-0{,}246;\,-1{,}8565;\,-2{,}00]$ & 82 \\
+        08 & $[1{,}924;\,-0{,}300;\,-0{,}0371;\,0{,}50]$ & 39 \\
+        24 & $[1{,}850;\,-0{,}350;\,-0{,}9282;\,-3{,}00]$ & 28 \\
+        26 & $[2{,}000;\,-0{,}246;\,-0{,}3713;\,-2{,}00]$ & 26 \\
+        44 & $[2{,}150;\,-0{,}350;\,-1{,}8565;\,0{,}50]$ & 52 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Nos exemplos detalhados, os chutes variam de $1{,}850$ a $2{,}150$ em $a_0$, de $-0{,}350$ a $-0{,}200$ em $b_0$, de $-1{,}8565$ a $-0{,}0019$ em $c_0$ e de $-5{,}00$ a $0{,}50$ em $d_0$. Apesar da convergência para a mesma solução nesses casos, o intervalo de $26$ a $82$ iterações evidencia que a escolha dos parâmetros iniciais afeta o percurso e a velocidade do algoritmo; os resultados não garantem convergência para chutes arbitrários fora das combinações testadas.
+
+\subsubsection{Antecedência Mínima para Previsão Confiável (A1.3)}
+A Figura~\ref{fig:sensibilidade_fracoes} mostra como o erro absoluto na previsão do fim de vida (critério $1{,}4\text{ Ah}$, valor real $k = 125$) diminui à medida que se usa uma parcela maior dos ciclos iniciais para treinar os modelos \textbf{M1 (Linear)} e \textbf{M3 (Exponencial)}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{aprofundamento_A1_3_fracoes.png}
+    \refstepcounter{figure}
+    \label{fig:sensibilidade_fracoes}
+\end{figure}
+
+Na Figura~\ref{fig:sensibilidade_fracoes}, usar apenas $40\%$ dos ciclos iniciais ($n = 67$) gera erros altos: cerca de $55$ ciclos no modelo linear e $71$ ciclos no exponencial, pois a bateria se desgasta mais devagar no início. Com $60\%$ dos dados ($n = 101$), o erro cai para cerca de $5$ ciclos (\textbf{M1}) e $11$ ciclos (\textbf{M3}), ficando abaixo de $4$ ciclos ao atingir $70\%$ ($n = 118$). Assim, recomenda-se aguardar pelo menos $60\%$ a $70\%$ do histórico antes de fechar pedidos de compra de novas baterias.
+
+% ==================== SEÇÃO 6: ANÁLISE CRÍTICA E LIMITAÇÕES ====================
+\section{Análise Crítica e Limitações}
+
+\subsection{Confiabilidade dos Resultados e Comparação com os Valores de Referência}
+Os testes na célula \textbf{B0005} mostram que a precisão das previsões depende da escolha do modelo e da quantidade de ciclos iniciais usados no ajuste:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Desempenho dos modelos selecionados:} Os modelos \textbf{M3 (Exponencial)} e \textbf{M1 (Linear)} tiveram os menores erros no teste ($\text{RMSE}_{\text{teste}} = 0{,}01771\text{ Ah}$ e $0{,}03162\text{ Ah}$), errando por menos de $5$ ciclos os marcos reais observados ($k = 101$ para $0{,}8\,Q_0$ e $k = 125$ para $1{,}4\text{ Ah}$). Já o modelo quadrático (\textbf{M2}, $\text{RMSE}_{\text{teste}} = 0{,}1634\text{ Ah}$) e a interpolação de Newton de grau $11$ acompanham os picos locais, mas falham fora do intervalo de treino.
+    \item \textbf{Impacto dos picos de regeneração:} Manter os $7$ picos de regeneração da célula \textbf{B0005} eleva levemente as curvas ajustadas. Isso explica o pequeno atraso nas previsões ($+1$ a $+4$ ciclos em relação aos valores reais), uma limitação comum aos modelos analisados.
+    \item \textbf{Variabilidade entre unidades:} Embora a célula \textbf{B0005} seja previsível, a diferença entre os resultados das células \textbf{B0005}, \textbf{B0006} e \textbf{B0018} mostra que os parâmetros de uma única bateria não valem para toda a frota, exigindo faixas de segurança.
+\end{itemize}
+
+\subsection{Efeito da Linearização}
+Aplicar o logaritmo nos modelos não lineares muda o critério de erro minimizado pelo Método dos Mínimos Quadrados:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Viés na escala logarítmica (A1.1):} No modelo exponencial (\textbf{M3}), o ajuste linearizado minimiza $\sum (\ln Q_i - \ln \hat{Q}_i)^2$, dando mais peso às medições finais de menor capacidade. Ao reajustar o modelo na escala original ($\text{Ah}$) por Gauss-Newton, a soma dos quadrados dos erros cai apenas $0{,}001703\text{ Ah}^2$ ($S_r$ muda de $0{,}1466\text{ Ah}^2$ para $0{,}1449\text{ Ah}^2$), deslocando a previsão em $+2$ ciclos ($105$ para $107$ ciclos em $0{,}8\,Q_0$, e $129$ para $131$ ciclos em $1{,}4\text{ Ah}$). Como a capacidade varia pouco ($1{,}8565\text{ Ah}$ a $1{,}3251\text{ Ah}$), esse efeito existe, mas não muda a decisão prática.
+    \item \textbf{Restrição de domínio no modelo de potência (M5):} A forma logarítmica de $1 - Q/Q_0 = a\,k^z$ exige perda positiva ($F > 0$). Isso obriga a descartar pontos em que $Q \ge Q_0$ (como o ciclo $k = 1$ na célula \textbf{B0005}) e gera erro alto na previsão ($\text{RMSE}_{\text{teste}} = 0{,}0844\text{ Ah}$).
+\end{itemize}
+
+\subsection{Riscos da Extrapolação e Limitações Experimentais}
+O uso dessas curvas para gerenciar a frota da \textbf{VoltaVerde Mobilidade S.A.} possui quatro limitações principais:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Sensibilidade ao tamanho da janela histórica (A1.3):} Prever o fim de vida com menos de $50\%$ dos ciclos iniciais subestima o desgaste, gerando erros acima de $55$ ciclos quando se usam apenas $40\%$ dos dados ($n = 67$). As previsões só ficam confiáveis a partir de $60\%$ a $70\%$ do histórico da célula (erro menor que $5$ ciclos no modelo linear e menor que $11$ ciclos no exponencial).
+    \item \textbf{Premissa de rotina constante:} Toda previsão assume que o modo de uso futuro será igual ao do treino. Se a rotina de carga e descarga mudar, o erro dos modelos linear (\textbf{M1}) e exponencial (\textbf{M3}) aumentará.
+    \item \textbf{Diferença entre laboratório e uso nas ruas:} Os testes da NASA ocorreram em temperatura controlada e correntes fixas ($1{,}5\text{ A}$ na carga e $2\text{ A}$ na descarga). Nas ruas, variações de temperatura, recargas incompletas e picos de corrente em subidas aceleram o desgaste dos patinetes e motos elétricas.
+    \item \textbf{Amostragem reduzida de células:} A variação entre baterias foi medida com apenas três células (\textbf{B0005}, \textbf{B0006} e \textbf{B0018}), o que dá uma noção inicial do lote, mas não substitui o acompanhamento contínuo da frota em operação.
+\end{enumerate}
+
+% ==================== SEÇÃO 7: RECOMENDAÇÕES ====================
+\section{Recomendações}
+
+\subsection{Diretrizes Operacionais para Gestão da Frota}
+Com base nos testes da célula de referência \textbf{B0005}, recomenda-se que a \textbf{VoltaVerde Mobilidade S.A.} adote três práticas imediatas para planejar a manutenção e a troca das baterias:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Uso dos modelos M3 e M1 no monitoramento:} Adotar o modelo exponencial linearizado (\textbf{M3}) como previsão principal e o modelo linear (\textbf{M1}) como apoio, descartando polinômios de grau alto e interpolações exatas. Como o ajuste não linear por Gauss-Newton (\textbf{A1.1}) muda o resultado em apenas $2$ ciclos em relação à forma linearizada em $\ln Q$, o cálculo comum por Mínimos Quadrados já garante boa precisão com baixa complexidade.
+    \item \textbf{Compra de reposição entre $60\%$ e $70\%$ da vida útil:} Fazer pedidos de novas baterias apenas quando o conjunto atual atingir de $60\%$ a $70\%$ dos ciclos esperados, faixa em que o erro de previsão cai para menos de $5$ a $11$ ciclos (\textbf{A1.3}). Previsões feitas com até $40\%$ do histórico erram por mais de $55$ ciclos e não devem guiar compras.
+    \item \textbf{Uso combinado dos dois critérios de troca:} Utilizar o critério interno ($Q = 0{,}8\,Q_0$, atingido entre $101$ e $105$ ciclos na célula \textbf{B0005}) como aviso preventivo para mover os veículos para rotas mais curtas, e o critério do fornecedor ($Q = 1{,}4\text{ Ah}$, atingido entre $125$ e $129$ ciclos) como limite máximo para a troca definitiva, respeitando a margem de variação entre baterias.
+\end{enumerate}
+
+\subsection{Próximos Passos e Evolução da Modelagem}
+Para diminuir a incerteza das previsões e adaptar os cálculos de laboratório ao uso real nas ruas, sugerem-se três ações técnicas:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Coleta de dados da frota em operação:} Configurar o sistema de controle das baterias dos patinetes e motos elétricas para registrar a capacidade por ciclo, a temperatura, a corrente de descarga e as recargas parciais. Isso permitirá trocar aos poucos os parâmetros de laboratório da NASA por curvas ajustadas ao uso real.
+    \item \textbf{Testes próprios em novos lotes:} Submeter uma amostra de células de cada novo lote comprado pela VoltaVerde a testes padronizados de carga e descarga, ampliando a base além das três unidades analisadas (\textbf{B0005}, \textbf{B0006} e \textbf{B0018}) para medir a variação entre lotes e fabricantes.
+    \item \textbf{Acompanhamento da resistência interna:} Incluir medições periódicas da resistência interna na manutenção preventiva para detectar o início da perda acelerada de desempenho antes que a capacidade caia abaixo de $1{,}4\text{ Ah}$.
+\end{itemize}
+
+% ==================== REFERÊNCIAS ====================
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+\begin{flushleft}
+\setlength{\parskip}{0.35cm}
+
+USING Octave. In: \textbf{Octave Wiki}. Disponível em: \url{https://wiki.octave.org/Using_Octave}. Acesso em: 17 nov. 2026.
+
+SAHA, B.; GOEBEL, K. \textbf{Battery Data Set}. Moffett Field, CA: NASA Ames Research Center, NASA Prognostics Data Repository. Disponível em:\\
+\mbox{\scriptsize\url{https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/}}. Acesso em: 17 nov. 2026.
+
+SEVERSON, K. A. \textit{et al.} Data-driven prediction of battery cycle life before capacity degradation. \textbf{Nature Energy}, v. 4, p. 383--391, 2019. Acesso em: 17 nov. 2026.
+
+\end{flushleft}
+
+\newpage
+
+% ==================== APÊNDICES ====================
+\section*{Apêndice A — Instruções para Execução do Código}
+\addcontentsline{toc}{section}{Apêndice A — Instruções para Execução do Código}
+
+\subsection*{A.1 Requisitos de Ambiente e Estrutura de Arquivos}
+O algoritmo foi desenvolvido e validado em \textbf{GNU Octave (versão 11.3.0)}, mantendo compatibilidade sintática com o ambiente \textbf{MATLAB} sem dependência de pacotes externos. Para a execução integral do programa, os seguintes arquivos devem estar reunidos no mesmo diretório de trabalho:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Script principal (\texttt{.m}):} Arquivo contendo o programa principal e as sete funções auxiliares locais (\texttt{coef\_R2}, \texttt{rmse}, \texttt{bissecao}, \texttt{newton}, \texttt{dif\_divididas}, \texttt{avalia\_newton} e \texttt{gauss\_newton}), iniciado pela instrução \texttt{1;} para habilitar a definição de funções em arquivo de roteiro no Octave.
+    \item \textbf{Bases de dados de entrada (\texttt{.csv}):} Arquivos \texttt{B0005\_capacidade.csv} (célula principal empregada nas Tarefas 1 a 5 e nos aprofundamentos A1.1 e A1.3), \texttt{B0006\_capacidade.csv} e \texttt{B0018\_capacidade.csv} (utilizados na análise de dispersão da Tarefa 6). Cada arquivo deve conter duas colunas numéricas separadas por vírgula e sem cabeçalho: índice do ciclo ($k$) e capacidade medida ($Q$, em $\text{Ah}$).
+\end{itemize}
+
+\subsection*{A.2 Procedimento de Execução e Saídas Geradas}
+\begin{enumerate}[leftmargin=1.5em]
+    \item Abrir o GNU Octave (ou MATLAB) e definir o diretório atual para a pasta onde residem o script \texttt{.m} e os arquivos \texttt{.csv}.
+    \item Executar o script na janela de comandos (\texttt{Command Window}) digitando o nome do arquivo sem a extensão (ou acionando o comando \textit{Run} no editor).
+    \item Verificar as saídas numéricas impressas diretamente no console: ciclos com picos de regeneração, gabarito observado de fim de vida, sistema das equações normais $2 \times 2$, tabela comparativa de desempenho dos modelos \textbf{M1} a \textbf{M5}, histórico de convergência das raízes e tabela comparativa do ajuste não linear por Gauss-Newton (\textbf{A1.1}).
+    \item Consultar o subdiretório \texttt{figuras/}, criado automaticamente pelo script caso não exista, no qual são salvos cinco gráficos em formato \texttt{PNG} com resolução de $300\text{ dpi}$ e proporção $16:9$:
+    \begin{itemize}[leftmargin=1.2em]
+        \item \texttt{figuras/tarefa1\_dados.png} (série temporal, limiares de FDV e picos de regeneração);
+        \item \texttt{figuras/tarefa3\_curvas\_ajustadas.png} (comparação das cinco curvas ajustadas);
+        \item \texttt{figuras/tarefa3\_residuos\_treino.png} (resíduos de treino de \textbf{M3} e \textbf{M1});
+        \item \texttt{figuras/tarefa5\_interpolacao.png} (polinômio interpolador de Newton versus MMQ);
+        \item \texttt{figuras/aprofundamento\_A1\_3\_fracoes.png} (erro absoluto por fração de treino).
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{A.3 Parâmetros Numéricos Configurados}
+Na busca de raízes (Tarefa 4 e A1.1), adotou-se a regra de parada relativa $|x^{(j+1)} - x^{(j)}| \le \varepsilon\,(1 + |x^{(j+1)}|)$ com tolerância $\varepsilon = 10^{-8}$ (\texttt{tol = 1e-8}) e limite máximo de $100$ iterações (\texttt{maxit = 100}). Para o método iterativo de Gauss-Newton (\textbf{A1.1}), empregou-se a tolerância $\varepsilon = 10^{-10}$ (\texttt{tol\_gn = 1e-10}).
+
+\section*{Apêndice B — Tabelas Longas de Iterações Numéricas}
+\addcontentsline{toc}{section}{Apêndice B — Tabelas Longas de Iterações Numéricas}
+
+Devido à taxa de convergência linear do Método da Bissecção (que reduz o intervalo de busca pela metade a cada passo até atingir $\varepsilon = 10^{-8}$), o registro completo das matrizes de histórico (\texttt{hist}) retornadas pelas funções \texttt{bissecao} e \texttt{newton} na Tarefa 4 encontra-se consolidado nas Tabelas~\ref{tab:apendice_bissecao} e \ref{tab:apendice_newton}.
+
+\begin{table}[H]
+    \centering
+    \caption{Histórico completo de iterações do Método da Bissecção para o modelo M3 ($Q_{\text{FDV}} = 1{,}4\text{ Ah}$, $\varepsilon = 10^{-8}$).}
+    \label{tab:apendice_bissecao}
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{6pt}
+    \footnotesize
+    \begin{tabular}{@{} c c c c @{}}
+        \toprule
+        \textbf{Iteração ($j$)} & \textbf{Aproximação $k^{(j)}$} & \textbf{Resíduo $f(k^{(j)})$ ($\text{Ah}$)} & \textbf{Erro $|k^{(j)} - k^{(j-1)}|$} \\
+        \midrule
+        \multicolumn{4}{c}{\textit{Colar as linhas da matriz \texttt{hist} da função \texttt{bissecao} (Tarefa 4)}} \\
+        $1$ & {[}k\_1{]} & {[}fk\_1{]} & {[}err\_1{]} \\
+        $2$ & {[}k\_2{]} & {[}fk\_2{]} & {[}err\_2{]} \\
+        $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+        $n_{\text{conv}}$ & {[}k\_final{]} & {[}fk\_final{]} & {[}err\_final{]} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Histórico completo de iterações do Método de Newton para o modelo M3 ($Q_{\text{FDV}} = 1{,}4\text{ Ah}$, $\varepsilon = 10^{-8}$).}
+    \label{tab:apendice_newton}
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{6pt}
+    \footnotesize
+    \begin{tabular}{@{} c c c c @{}}
+        \toprule
+        \textbf{Iteração ($j$)} & \textbf{Aproximação $k^{(j)}$} & \textbf{Resíduo $f(k^{(j)})$ ($\text{Ah}$)} & \textbf{Erro $|k^{(j)} - k^{(j-1)}|$} \\
+        \midrule
+        \multicolumn{4}{c}{\textit{Colar as linhas da matriz \texttt{hist} da função \texttt{newton} (Tarefa 4)}} \\
+        $1$ & {[}k\_1{]} & {[}fk\_1{]} & {[}err\_1{]} \\
+        $2$ & {[}k\_2{]} & {[}fk\_2{]} & {[}err\_2{]} \\
+        $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+        $n_{\text{conv}}$ & {[}k\_final{]} & {[}fk\_final{]} & {[}err\_final{]} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\end{document}

@@ -286,3 +286,4 @@ aprA1_2;
 
 % Aprofundamento A1.3 -- Quão cedo dá para prever? (ver aprA1_3.m)
 aprA1_3;
+

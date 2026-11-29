@@ -174,4 +174,4 @@ ylabel('Q (Ah)');
 title('Tarefa 4: modelos e limiar de fim de vida');
 legend('Location', 'northeast');
 drawnow;
-print(fig4, '-dpng', '-r300', 'figuras/figura4_modelos_limiar_fdv.png');
+print(fig4, '-dpng', '-r300', fullfile(MMQ_ROOT, 'figuras', 'figura4_modelos_limiar_fdv.png'));

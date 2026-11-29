@@ -10,8 +10,8 @@
 % Requer k, Q, k06, Q06, k18 e Q18 carregados no workspace.
 % =====================================================================
 
-l1 = dlmread("B0006_capacidade.csv");
-l2 = dlmread("B0018_capacidade.csv");
+l1 = dlmread(fullfile(MMQ_ROOT, "dados", "B0006_capacidade.csv"));
+l2 = dlmread(fullfile(MMQ_ROOT, "dados", "B0018_capacidade.csv"));
 
 k06 = l1(:,1);
 Q06 = l1(:,2);
@@ -148,5 +148,6 @@ for ic = 2:3
   legend('Location', 'northeast');
   hold off;
 
-  print(fig, '-dpng', '-r200', sprintf('figuras/tarefa6_%s.png', cel_nome{ic}));
+  print(fig, '-dpng', '-r200', ...
+        fullfile(MMQ_ROOT, 'figuras', sprintf('tarefa6_%s.png', cel_nome{ic})));
 endfor

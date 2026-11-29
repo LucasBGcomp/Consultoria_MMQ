@@ -35,7 +35,7 @@ for j = 2:m
 end
 
 Q_modelo = a3*exp(b3*k_malha);
-figure;
+fig5 = figure;
 plot(k, Q, 'ko', 'MarkerSize', 4, 'DisplayName', 'Dados completos (B0005)');
 hold on;
 plot(k_interp, Q_interp, 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 6, 'DisplayName', '12 pontos interpolados');
@@ -51,6 +51,7 @@ ylabel('Capacidade Q (Ah)');
 title('Interpolação Polinomial vs. Mínimos Quadrados');
 legend('Location', 'southwest');
 grid on;
+print(fig5, '-dpng', '-r300', fullfile(MMQ_ROOT, 'figuras', 'tarefa5_interpolacao.png'));
 
 
 % --- Etapa (d) A interpolação não serve para prever o fim da vida porque ela decora valores, mas entorta a curva para companhar esses

@@ -1,7 +1,7 @@
 ========================================================================================================================
                       TABELA DE CASOS CONVERGENTES: METODO DE GAUSS-NEWTON (aprA13.m)
                                  Modelo: Q(k) = a*exp(b*x) + c*exp(d*x),  x = k/100
-                                          Dados: B0005_capacidade.csv
+                                          Dados: dados/B0005_capacidade.csv
 ========================================================================================================================
 
 ID   | Chute Inicial p0 [a0, b0, c0, d0] | Parametros Finais pf [af, bf, cf, df]     | Iter  | S final    | RMSE      

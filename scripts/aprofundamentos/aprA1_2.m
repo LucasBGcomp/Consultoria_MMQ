@@ -6,7 +6,7 @@
 maxit = 100;
 tol = 1e-10;
 
-d = dlmread("B0005_capacidade.csv");
+d = dlmread(fullfile(MMQ_ROOT, "dados", "B0005_capacidade.csv"));
 k = d(:, 1);
 Q = d(:, 2);
 
@@ -100,7 +100,7 @@ legend('Location', 'northeast');
 
 hold off;
 
-print('figuras/aprofundamento_A1_2_modelo_dupla_exp_B0005.png', '-dpng');
+print(fullfile(MMQ_ROOT, 'figuras', 'aprofundamento_A1_2_modelo_dupla_exp_B0005.png'), '-dpng');
 
 printf("\nParametros iniciais:\n");
 

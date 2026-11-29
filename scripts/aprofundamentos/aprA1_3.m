@@ -42,7 +42,7 @@ for i = 1:length(fracoes)
 end
 
 %Gráfico
-figure;
+fig_a13 = figure;
 plot(fracoes * 100, erro_mod1, 'bo-', 'LineWidth', 2, 'MarkerSize', 7, ...
      'DisplayName', 'Modelo 1 (Linear)');
 hold on;
@@ -56,3 +56,5 @@ title('Confiabilidade da Previsão de Fim de Vida (Critério 1,4 Ah)');
 xticks([40 50 60 70]);
 legend('Location', 'northeast');
 grid on;
+print(fig_a13, '-dpng', '-r300', ...
+      fullfile(MMQ_ROOT, 'figuras', 'aprofundamento_A1_3_fracoes.png'));

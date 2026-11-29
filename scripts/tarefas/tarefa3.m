@@ -83,8 +83,8 @@ legendas_inf = {
     'Figura 3: Análise de resíduos no conjunto de treino para os dois melhores modelos'
 };
 arquivos_saida = {
-    'figuras/tarefa3_curvas_ajustadas.png';
-    'figuras/tarefa3_residuos_treino.png'
+    fullfile(MMQ_ROOT, 'figuras', 'tarefa3_curvas_ajustadas.png');
+    fullfile(MMQ_ROOT, 'figuras', 'tarefa3_residuos_treino.png')
 };
 
 for g = 1:2

@@ -254,36 +254,44 @@ endfunction
 
 % -------------------- PROGRAMA PRINCIPAL --------------------
 close all; clc;
-if ~exist('figuras', 'dir')
-    mkdir('figuras');
+MMQ_ROOT = fileparts(mfilename('fullpath'));
+if isempty(MMQ_ROOT)
+    MMQ_ROOT = pwd();
+end
+addpath(fullfile(MMQ_ROOT, 'scripts', 'tarefas'), ...
+        fullfile(MMQ_ROOT, 'scripts', 'aprofundamentos'));
+
+dir_figuras = fullfile(MMQ_ROOT, 'figuras');
+if ~exist(dir_figuras, 'dir')
+    mkdir(dir_figuras);
 end
 tol = 1e-10; maxit = 100; % regra R2
 
 
-% Tarefa 1 -- dados (ver tarefa1.m)
+% Tarefa 1 -- dados (ver scripts/tarefas/tarefa1.m)
 tarefa1;
 
-% Tarefa 2 -- equações normais (ver tarefa2.m)
+% Tarefa 2 -- equações normais (ver scripts/tarefas/tarefa2.m)
 tarefa2;
 
-% Tarefa 3 -- modelos de ajuste (ver tarefa3.m)
+% Tarefa 3 -- modelos de ajuste (ver scripts/tarefas/tarefa3.m)
 tarefa3;
 
-% Tarefa 4 -- fim de vida por bisseção e Newton (ver tarefa4.m)
+% Tarefa 4 -- fim de vida por bisseção e Newton (ver scripts/tarefas/tarefa4.m)
 tarefa4;
 
-% Tarefa 5 -- interpolação VS mínimos quadrados (ver tarefa5.m)
+% Tarefa 5 -- interpolação VS mínimos quadrados (ver scripts/tarefas/tarefa5.m)
 tarefa5;
 
-% Tarefa 6 -- previsto x observado do fim de vida (ver tarefa6.m)
+% Tarefa 6 -- previsto x observado do fim de vida (ver scripts/tarefas/tarefa6.m)
 tarefa6;
 
-% Aprofundamento A1.1 -- O viés da linearização (ver aprA1_1.m)
+% Aprofundamento A1.1 -- O viés da linearização (ver scripts/aprofundamentos/aprA1_1.m)
 aprA1_1;
 
-% Aprofundamento A1.2 -- O modelo exponencial duplo (ver aprA1_2.m)
+% Aprofundamento A1.2 -- O modelo exponencial duplo (ver scripts/aprofundamentos/aprA1_2.m)
 aprA1_2;
 
-% Aprofundamento A1.3 -- Quão cedo dá para prever? (ver aprA1_3.m)
+% Aprofundamento A1.3 -- Quão cedo dá para prever? (ver scripts/aprofundamentos/aprA1_3.m)
 aprA1_3;
 

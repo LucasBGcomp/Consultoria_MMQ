@@ -619,7 +619,7 @@ No ajuste padrão, Gauss-Newton convergiu em $38$ iterações, com $S=0{,}040130
     \label{fig:ajuste_exp_dupla}
 \end{figure}
 
-Para avaliar o efeito do ponto inicial, o arquivo \texttt{convergencias\_p0\_pf.txt} apresenta $44$ combinações detalhadas e informa $718$ combinações convergentes no total. Nos $44$ casos listados, diferentes vetores iniciais chegaram, com quatro casas decimais, a $p_f=[2{,}1296;\,-0{,}3510;\,-0{,}3143;\,-3{,}5515]$, com $S=0{,}040131$ e $\text{RMSE}=0{,}018442\text{ Ah}$. A Tabela~\ref{tab:chutes_exp_dupla} exibe exemplos com variação dos quatro parâmetros iniciais; o número de iterações muda mesmo quando o resultado final é o mesmo.
+Para avaliar o efeito do ponto inicial, o arquivo \path{resultados/convergencias_p0_pf.txt} apresenta $44$ combinações detalhadas e informa $718$ combinações convergentes no total. Nos $44$ casos listados, diferentes vetores iniciais chegaram, com quatro casas decimais, a $p_f=[2{,}1296;\,-0{,}3510;\,-0{,}3143;\,-3{,}5515]$, com $S=0{,}040131$ e $\text{RMSE}=0{,}018442\text{ Ah}$. A Tabela~\ref{tab:chutes_exp_dupla} exibe exemplos com variação dos quatro parâmetros iniciais; o número de iterações muda mesmo quando o resultado final é o mesmo.
 
 \begin{table}[H]
     \centering
@@ -727,23 +727,28 @@ SEVERSON, K. A. \textit{et al.} Data-driven prediction of battery cycle life bef
 \addcontentsline{toc}{section}{Apêndice A — Instruções para Execução do Código}
 
 \subsection*{A.1 Requisitos de Ambiente e Estrutura de Arquivos}
-O algoritmo foi desenvolvido e validado em \textbf{GNU Octave (versão 11.3.0)}, mantendo compatibilidade sintática com o ambiente \textbf{MATLAB} sem dependência de pacotes externos. Para a execução integral do programa, os seguintes arquivos devem estar reunidos no mesmo diretório de trabalho:
+O projeto foi desenvolvido em \textbf{GNU Octave (versão 11.3.0)}. O aprofundamento A1.2 utiliza o pacote \texttt{optim}. A estrutura de diretórios separa o ponto de entrada, os scripts, os dados e os resultados:
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Script principal (\texttt{.m}):} Arquivo contendo o programa principal e as sete funções auxiliares locais (\texttt{coef\_R2}, \texttt{rmse}, \texttt{bissecao}, \texttt{newton}, \texttt{dif\_divididas}, \texttt{avalia\_newton} e \texttt{gauss\_newton}), iniciado pela instrução \texttt{1;} para habilitar a definição de funções em arquivo de roteiro no Octave.
-    \item \textbf{Bases de dados de entrada (\texttt{.csv}):} Arquivos \texttt{B0005\_capacidade.csv} (célula principal empregada nas Tarefas 1 a 5 e nos aprofundamentos A1.1 e A1.3), \texttt{B0006\_capacidade.csv} e \texttt{B0018\_capacidade.csv} (utilizados na análise de dispersão da Tarefa 6). Cada arquivo deve conter duas colunas numéricas separadas por vírgula e sem cabeçalho: índice do ciclo ($k$) e capacidade medida ($Q$, em $\text{Ah}$).
+    \item \textbf{Ponto de entrada:} \texttt{MainScript.m}, na raiz do projeto, que define as funções auxiliares e chama as tarefas e aprofundamentos.
+    \item \textbf{Scripts:} \texttt{scripts/tarefas/} contém as Tarefas 1 a 6; \texttt{scripts/aprofundamentos/} contém A1.1 a A1.3.
+    \item \textbf{Dados:} \texttt{dados/} contém os arquivos de origem \texttt{.mat} e os CSVs de capacidade. Cada CSV usado pelo programa contém duas colunas numéricas sem cabeçalho: ciclo ($k$) e capacidade ($Q$, em $\text{Ah}$).
+    \item \textbf{Resultados e figuras:} \texttt{resultados/} contém os registros de convergência; \texttt{figuras/} recebe os gráficos gerados pelos scripts.
 \end{itemize}
 
 \subsection*{A.2 Procedimento de Execução e Saídas Geradas}
 \begin{enumerate}[leftmargin=1.5em]
-    \item Abrir o GNU Octave (ou MATLAB) e definir o diretório atual para a pasta onde residem o script \texttt{.m} e os arquivos \texttt{.csv}.
-    \item Executar o script na janela de comandos (\texttt{Command Window}) digitando o nome do arquivo sem a extensão (ou acionando o comando \textit{Run} no editor).
-    \item Verificar as saídas numéricas impressas diretamente no console: ciclos com picos de regeneração, gabarito observado de fim de vida, sistema das equações normais $2 \times 2$, tabela comparativa de desempenho dos modelos \textbf{M1} a \textbf{M5}, histórico de convergência das raízes e tabela comparativa do ajuste não linear por Gauss-Newton (\textbf{A1.1}).
-    \item Consultar o subdiretório \texttt{figuras/}, criado automaticamente pelo script caso não exista, no qual são salvos cinco gráficos em formato \texttt{PNG} com resolução de $300\text{ dpi}$ e proporção $16:9$:
+    \item Abrir o projeto no GNU Octave. Não é necessário alterar o diretório de trabalho: \texttt{MainScript.m} determina a raiz do projeto e configura os caminhos necessários.
+    \item Executar \texttt{MainScript.m} pela janela de comandos ou pelo comando \textit{Run} do editor.
+    \item Verificar no console os resultados das Tarefas 1 a 6 e dos aprofundamentos A1.1 a A1.3.
+    \item Consultar o subdiretório \texttt{figuras/}, onde os scripts salvam os gráficos:
     \begin{itemize}[leftmargin=1.2em]
         \item \texttt{figuras/tarefa1\_dados.png} (série temporal, limiares de FDV e picos de regeneração);
         \item \texttt{figuras/tarefa3\_curvas\_ajustadas.png} (comparação das cinco curvas ajustadas);
         \item \texttt{figuras/tarefa3\_residuos\_treino.png} (resíduos de treino de \textbf{M3} e \textbf{M1});
+        \item \texttt{figuras/figura4\_modelos\_limiar\_fdv.png} (modelos e limiares de fim de vida);
         \item \texttt{figuras/tarefa5\_interpolacao.png} (polinômio interpolador de Newton versus MMQ);
+        \item \texttt{tarefa6\_B0006.png} e \texttt{tarefa6\_B0018.png} (comparação de previsão e observação);
+        \item \texttt{figuras/aprofundamento\_A1\_2\_modelo\_dupla\_exp\_B0005.png} (ajuste exponencial duplo);
         \item \texttt{figuras/aprofundamento\_A1\_3\_fracoes.png} (erro absoluto por fração de treino).
     \end{itemize}
 \end{enumerate}

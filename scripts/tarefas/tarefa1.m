@@ -4,7 +4,7 @@
 % Chamado por MainScript.m; usa o workspace do script chamador.
 
 % Carregamento dos dados da célula B0005
-d = dlmread('B0005_capacidade.csv');
+d = dlmread(fullfile(MMQ_ROOT, 'dados', 'B0005_capacidade.csv'));
 k = d(:,1);
 Q = d(:,2);
 Q0 = Q(1); % Capacidade inicial
@@ -81,7 +81,7 @@ annotation('textbox', [pos(1), 0.02, pos(3), 0.06], ...
 
 drawnow;
 
-print('-dpng', '-r300', 'figuras/tarefa1_dados.png');
+print('-dpng', '-r300', fullfile(MMQ_ROOT, 'figuras', 'tarefa1_dados.png'));
 
 % --- Etapa (d): Busca dos ciclos observados (gabarito) ---
 idx_08Q0 = find(Q <= 0.8 * Q0, 1, 'first');
